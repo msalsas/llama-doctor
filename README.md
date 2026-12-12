@@ -61,7 +61,7 @@ PYTHONPATH=src python3 -m llama_doctor diagnose http://127.0.0.1:8080
 
 ## Quick start
 
-Point it at a running server. A plain llama.cpp server needs only the URL (for example `http://127.0.0.1:8080`); wrappers that require an API key, such as Unsloth Studio, take it from an environment variable via `--api-key-env`:
+Point it at a running server. A plain llama.cpp server needs only the URL (for example `http://127.0.0.1:8080`); wrappers that require an API key, such as Unsloth Studio, take it from an environment variable via `--api-key-env` (sent as both `Authorization: Bearer` and `x-api-key`):
 
 ```sh
 llama-doctor diagnose http://laptop-msi:8888 --api-key-env UNSLOTH_API_KEY
