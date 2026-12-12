@@ -103,13 +103,26 @@ class TestLlamaClient(unittest.TestCase):
             headers = server.requests[0][2]
             self.assertEqual(headers.get("Authorization"), "Bearer k3y")
 
+    def test_both_auth_headers_sent(self):
+        with FakeLlamaServer() as server:
+            server.set_route("/metrics", 200, load_fixture("metrics_minimal.txt"))
+            client = LlamaClient(server.url, api_key=Secret("k3y"))
+            client.fetch_metrics()
+            headers = server.requests[0][2]
+            lowered = {k.lower(): v for k, v in headers.items()}
+            self.assertEqual(lowered.get("authorization"), "Bearer k3y")
+            self.assertEqual(lowered.get("x-api-key"), "k3y")
+            self.assertEqual(lowered.get("accept"), "application/json")
+
     def test_no_auth_header_without_key(self):
         with FakeLlamaServer() as server:
             server.set_route("/metrics", 200, load_fixture("metrics_minimal.txt"))
             client = LlamaClient(server.url)
             client.fetch_metrics()
             headers = server.requests[0][2]
-            self.assertNotIn("Authorization", headers)
+            lowered = {k.lower(): v for k, v in headers.items()}
+            self.assertNotIn("authorization", lowered)
+            self.assertNotIn("x-api-key", lowered)
 
     def test_http_error_hides_body(self):
         with FakeLlamaServer() as server:

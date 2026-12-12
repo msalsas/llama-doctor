@@ -162,7 +162,9 @@ class LlamaClient:
     def _headers(self) -> dict[str, str]:
         headers = {"Accept": "application/json"}
         if self._api_key is not None:
-            headers["Authorization"] = "Bearer " + self._api_key.reveal()
+            key = self._api_key.reveal()
+            headers["Authorization"] = "Bearer " + key
+            headers["x-api-key"] = key
         return headers
 
     def _fetch_bytes(
