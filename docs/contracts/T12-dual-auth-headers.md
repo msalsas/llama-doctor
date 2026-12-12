@@ -1,4 +1,4 @@
-# T12 — Dual auth headers (`Authorization: *** + `x-api-key`)
+# T12 — Dual auth headers (`Authorization: Bearer` + `x-api-key`)
 
 ## 1. Scope
 
