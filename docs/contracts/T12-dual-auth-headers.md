@@ -1,14 +1,14 @@
-# T12 — Dual auth headers (`Authorization: Bearer` + `x-api-key`)
+# T12: dual auth headers
 
 ## 1. Scope
 
-Some wrapper servers accept only `x-api-key` on diagnostic endpoints (`/metrics`, `/props`, `/slots`) and return 401 for `Authorization: Bearer`. When an API key is configured, `LlamaClient._headers()` sends both headers with the same key value. When no key is configured, it sends no auth headers.
+Some wrapper servers accept only `x-api-key` on diagnostic endpoints (`/metrics`, `/props`, `/slots`) and return 401 for `Authorization: Bearer`. When an API key is configured, `LlamaClient._headers()` sends both headers with the same key value. When no key is configured, it sends no auth headers. This changes the client auth contract pinned in T1-core.md.
 
 Files touched (exhaustive):
 - `src/llama_doctor/client.py`
 - `tests/test_client.py`
 - `README.md`
-- `docs/contracts/T12-dual-auth-headers.md` (new, archived copy of this contract)
+- `docs/contracts/T12-dual-auth-headers.md` (new)
 
 ## 2. Implementation
 
@@ -106,17 +106,9 @@ Replace it with:
 
 Keep the code example after it, the flag table, and every other part of the README unchanged.
 
-## 6. Archive
+## Requirements
 
-Archive at `docs/contracts/T12-dual-auth-headers.md`. This fix changes the client auth contract pinned in T1-core.md, so it needs its own record. T12 is the next unused number (existing contracts: T1, T2, T3, T4, T5, T6, T10, T11).
-
-The archived file must be byte-identical to this contract. It starts at the line `# T12 — Dual auth headers (...)` and ends at the last line of section 7, excluding the delimiter lines around the contract. It ends with exactly one trailing newline.
-
-## 7. Verification budget and report
-
-Run only the following. The orchestrator runs the full suite and `ruff check src tests` afterwards as the gate.
-
-1. Targeted tests:
+1. Targeted tests pass:
    ```
    PYTHONPATH=src python3 -m unittest tests.test_client -v
    ```
@@ -124,7 +116,7 @@ Run only the following. The orchestrator runs the full suite and `ruff check src
    ```
    PYTHONPATH=src python3 -m unittest discover -s tests -p test_client.py -v
    ```
-2. Invariant check, using a dummy key and no network call:
+2. The invariant check below, using a dummy key and no network call, prints exactly:
    ```
    PYTHONPATH=src python3 -c "from llama_doctor.client import LlamaClient; from llama_doctor.redact import Secret; print(LlamaClient('http://127.0.0.1:1', api_key=Secret('k'))._headers()); print(LlamaClient('http://127.0.0.1:1')._headers())"
    ```
@@ -133,10 +125,4 @@ Run only the following. The orchestrator runs the full suite and `ruff check src
    {'Accept': 'application/json', 'Authorization': 'Bearer k', 'x-api-key': 'k'}
    {'Accept': 'application/json'}
    ```
-3. Archive identity: `diff` the archived file against the contract text you received. The diff must be empty.
-
-Required report:
-- A list of touched files, matching section 1 exactly.
-- The tail of the targeted test run: the `Ran N tests in ...` line and the `OK` line. If anything fails, include the failure output verbatim.
-- The two lines printed by the invariant check.
-- The result of the archive diff (empty, or the diff itself).
+3. The full suite and lint pass: `PYTHONPATH=src python3 -m unittest discover` and `ruff check src tests` both exit 0.
